@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infografía: Eficiencia Productiva 2026</title>
+    
+    <!-- ==========================================
+         ENLACES EXTERNOS (Fuentes e Íconos en la Nube)
+         ========================================== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Librería de íconos SVG desde CDN (Garantiza que siempre aparezcan) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- ==========================================
+         HOJA DE ESTILOS (CSS Vanilla)
+         ========================================== -->
+    <style>
+        /* --- VARIABLES GLOBALES --- */
+        :root {
+            --primary: #005F73;   /* Encabezados, íconos */
+            --secondary: #0A9396; /* Fondos de hover */
+            --accent: #94D2BD;    /* Bordes y datos clave */
+            --bg-light: #F8F9FA;
+            --text-dark: #212529;
+            --text-light: #FFFFFF;
+        }
+
+        /* --- RESET Y BASE --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- ENCABEZADO --- */
+        header { text-align: center; max-width: 800px; margin-bottom: 3rem; padding-top: 1rem; }
+        header h1 { color: var(--primary); font-size: 2.8rem; font-weight: 800; line-height: 1.1; margin-bottom: 0.5rem;}
+        header p { font-size: 1.1rem; color: #4a5568; font-weight: 300; }
+
+        /* --- CONTENEDOR GRID --- */
+        .infographic-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 1200px;
+        }
+        @media (min-width: 640px) { .infographic-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { .infographic-grid { grid-template-columns: repeat(4, 1fr); } }
+
+        /* --- EFECTOS DE TARJETA --- */
+        .data-card {
+            background-color: #FFFFFF;
+            border-radius: 16px;
+            padding: 2rem;
+            height: 100%; 
+            min-height: 260px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0,0,0,0.02);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Estado Inicial */
+        .card-visible {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.2rem;
+            transition: all 0.4s ease-in-out;
+            width: 100%;
+        }
+
+        /* Estilo para los íconos Lucide */
+        .lucide-icon {
+            width: 65px;
+            height: 65px;
+            stroke: var(--primary);
+            stroke-width: 1.5;
+            transition: all 0.4s ease-in-out;
+        }
+
+        .data-card h2 {
+            color: var(--primary);
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Estado Oculto (Estadísticas y Gráficos) */
+        .card-hidden {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            padding: 1.5rem;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0;
+            transform: translateY(40px) scale(0.95);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            pointer-events: none;
+        }
+
+        .stat-value {
+            font-size: 2.8rem; font-weight: 800; color: var(--text-light);
+            margin-bottom: 0.2rem; line-height: 1; text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .stat-desc {
+            font-size: 0.85rem; color: rgba(255, 255, 255, 0.9);
+            font-weight: 400; margin-bottom: 1.2rem; line-height: 1.4;
+        }
+
+        /* --- EVENTO HOVER --- */
+        .data-card:hover {
+            transform: translateY(-5px) scale(1.02); 
+            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.25), 0 15px 30px rgba(0, 95, 115, 0.3); 
+            background-color: var(--secondary);
+            border-color: var(--accent);
+        }
+        .data-card:hover .card-visible { opacity: 0; transform: translateY(-40px) scale(0.9); }
+        .data-card:hover .card-hidden { opacity: 1; transform: translateY(0) scale(1); }
+
+        /* --- MINI GRÁFICOS CSS --- */
+        .mini-histogram { display: flex; align-items: flex-end; gap: 4px; height: 40px; }
+        .mini-histogram .bar { width: 12px; background-color: var(--accent); border-radius: 2px 2px 0 0; opacity: 0.5; }
+        .mini-histogram .bar.peak { height: 100%; opacity: 1; background-color: var(--text-light); }
+
+        .donut-chart {
+            width: 45px; height: 45px; border-radius: 50%;
+            background: conic-gradient(var(--text-light) 0% 45%, rgba(148, 210, 189, 0.3) 45% 100%);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .donut-chart::before { content: ''; width: 25px; height: 25px; background-color: var(--secondary); border-radius: 50%; }
+
+        .balance-chart {
+            display: flex; align-items: center; justify-content: space-between;
+            width: 60px; height: 30px; border-bottom: 2px solid var(--accent); position: relative;
+        }
+        .balance-chart::after {
+            content: ''; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
+            border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 6px solid var(--accent);
+        }
+        .weight { width: 20px; height: 20px; background-color: var(--text-light); border-radius: 4px; }
+
+        .dots-timeline { display: flex; align-items: center; gap: 6px; }
+        .dots-timeline .dot { width: 8px; height: 8px; background-color: var(--accent); border-radius: 50%; animation: pulse 1.5s infinite alternate; }
+        .dots-timeline .dot:nth-child(even) { background-color: var(--text-light); animation-delay: 0.7s; }
+
+        .growing-bars { display: flex; align-items: flex-end; gap: 8px; height: 40px; }
+        .growing-bars .bar { width: 16px; background-color: var(--accent); border-radius: 2px 2px 0 0; }
+
+        @keyframes pulse { 0% { transform: scale(0.8); opacity: 0.6; } 100% { transform: scale(1.2); opacity: 1; } }
+
+        /* --- FOOTER --- */
+        footer {
+            margin-top: 4rem; text-align: center; font-size: 0.85rem; color: #6c757d;
+            max-width: 800px; border-top: 1px solid #e2e8f0; padding-top: 2rem; padding-bottom: 2rem;
+        }
+        footer strong { color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Eficiencia Productiva 2026</h1>
+        <p>Optimización, gestión nutricional y control ambiental en la crianza de truchas (Oncorhynchus mykiss).</p>
+    </header>
+
+    <main class="infographic-grid">
+        
+        <!-- Tarjeta 1 -->
+        <article class="data-card">
+            <div class="card-visible">
+                <i data-lucide="thermometer" class="lucide-icon"></i>
+                <h2>Control Ambiental</h2>
+            </div>
+            <div class="card-hidden">
+                <div class="stat-value">15°C</div>
+                <p class="stat-desc">Rango óptimo térmico para máxima absorción metabólica.</p>
+                <div class="mini-histogram">
+                    <div class="bar" style="height: 30%"></div>
+                    <div class="bar" style="height: 60%"></div>
+                    <div class="bar peak"></div>
+                    <div class="bar" style="height: 50%"></div>
+                    <div class="bar" style="height: 20%"></div>
+                </div>
+            </div>
+        </article>
+
+        <!-- Tarjeta 2 -->
+        <article class="data-card">
+            <div class="card-visible">
+                <i data-lucide="fish" class="lucide-icon"></i>
+                <h2>Base Proteica</h2>
+            </div>
+            <div class="card-hidden">
+                <div class="stat-value">45%</div>
+                <p class="stat-desc">Proteína animal esencial para el desarrollo muscular.</p>
+                <div class="donut-chart"></div>
+            </div>
+        </article>
+
+        <!-- Tarjeta 3 -->
+        <article class="data-card">
+            <div class="card-visible">
+                <i data-lucide="scale" class="lucide-icon"></i>
+                <h2>Conversión (ICA)</h2>
+            </div>
+            <div class="card-hidden">
+                <div class="stat-value">1:1</div>
+                <p class="stat-desc">1 kg de carne por cada 1 kg de alimento extruido.</p>
+                <div class="balance-chart">
+                    <div class="weight"></div><div class="weight"></div>
+                </div>
+            </div>
+        </article>
+
+        <!-- Tarjeta 4 -->
+        <article class="data-card">
+            <div class="card-visible">
+                <i data-lucide="clock" class="lucide-icon"></i>
+                <h2>Ración Alevinaje</h2>
+            </div>
+            <div class="card-hidden">
+                <div class="stat-value">12x</div>
+                <p class="stat-desc">Frecuencia diaria (voleo) para sostener el ritmo.</p>
+                <div class="dots-timeline">
+                    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                </div>
+            </div>
+        </article>
+
+        <!-- Tarjeta 5 -->
+        <article class="data-card">
+            <div class="card-visible">
+                <i data-lucide="bar-chart-3" class="lucide-icon"></i>
+                <h2>Costo Producción</h2>
+            </div>
+            <div class="card-hidden">
+                <div class="stat-value">S/.10.6</div>
+                <p class="stat-desc">Costo por Kg comercial (alimento extruido + alevines).</p>
+                <div class="growing-bars">
+                    <div class="bar" style="height: 60%; opacity: 0.6"></div>
+                    <div class="bar" style="height: 100%; background: var(--text-light)"></div>
+                </div>
+            </div>
+        </article>
+
+        <!-- Tarjeta 6 -->
+        <article class="data-card">
+            <div class="card-visible">
+                <i data-lucide="droplet" class="lucide-icon"></i>
+                <h2>Calidad de Agua</h2>
+            </div>
+            <div class="card-hidden">
+                <div class="stat-value">Óptima</div>
+                <p class="stat-desc">Oxigenación constante y flujo limpio contra la mortalidad.</p>
+                <i data-lucide="check-circle-2" style="color: white; width: 40px; height: 40px;"></i>
+            </div>
+        </article>
+
+        <!-- Tarjeta 7 -->
+        <article class="data-card">
+            <div class="card-visible">
+                <i data-lucide="calendar-days" class="lucide-icon"></i>
+                <h2>Ciclo de Cosecha</h2>
+            </div>
+            <div class="card-hidden">
+                <div class="stat-value">9 Meses</div>
+                <p class="stat-desc">Maduración sexual en machos optimizando la etapa adulta.</p>
+                <i data-lucide="refresh-cw" style="color: white; width: 40px; height: 40px;"></i>
+            </div>
+        </article>
+
+        <!-- Tarjeta 8 -->
+        <article class="data-card">
+            <div class="card-visible">
+                <i data-lucide="package-check" class="lucide-icon"></i>
+                <h2>Almacenamiento</h2>
+            </div>
+            <div class="card-hidden">
+                <div class="stat-value">0%</div>
+                <p class="stat-desc">Tolerancia a humedad. Uso de parihuelas evita hongos.</p>
+                <i data-lucide="shield-check" style="color: white; width: 40px; height: 40px;"></i>
+            </div>
+        </article>
+
+    </main>
+
+    <footer>
+        <p><strong>Fuentes Bibliográficas (APA 7.0):</strong></p>
+        <p>Stanford STORM Research Lab. (2026). Optimal feeding strategies and nutritional management for Rainbow Trout farming.</p>
+        <p>Universidad Tecnológica del Perú. (2026). Manual de alimentación y cuidado: La trucha arcoíris (Oncorhynchus mykiss).</p>
+        <p style="margin-top: 15px;">Diseñado por: <strong>Hector luis Pro Torresw</strong></p>
+    </footer>
+
+    <!-- ==========================================
+         SCRIPT DE INICIALIZACIÓN DE ÍCONOS Y ANIMACIÓN
+         ========================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Generar los íconos de Lucide
+            lucide.createIcons();
+
+            // Animación de entrada fluida
+            const cards = document.querySelectorAll('.data-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1)';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                    
+                    // Restaurar transición de hover
+                    setTimeout(() => {
+                        card.style.transition = 'all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1)';
+                    }, 600);
+                }, index * 100); 
+            });
+        });
+    </script>
+</body>
+</html>
